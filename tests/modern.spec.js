@@ -149,7 +149,7 @@ test("home, canonical biography, ordered talks and featured selection", async ({
     "Now",
     "Selected work",
     "Selected talks",
-    "From the archive",
+    "Latest writing",
     "Side quests",
   ])
     await expect(

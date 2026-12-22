@@ -1,0 +1,400 @@
+.plan-explorer {
+  font-size: 1rem;
+}
+
+.plan-input-grid,
+.plan-ranges,
+.plan-range-values,
+.plan-metrics {
+  display: grid;
+  gap: .75rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.plan-ranges {
+  margin-top: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
+.plan-range-values {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+.plan-explorer fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.plan-explorer label,
+.plan-explorer legend {
+  display: block;
+  font-size: .9rem;
+}
+
+.plan-explorer input[type="number"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: .45rem .5rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-explorer input:focus-visible,
+.plan-explorer summary:focus-visible,
+.plan-chart [tabindex]:focus-visible {
+  outline: 2px solid var(--link-active);
+  outline-offset: 3px;
+}
+
+.plan-explorer input[aria-invalid="true"] {
+  border: 2px solid var(--brand);
+}
+
+.plan-explorer details {
+  border-top: 1px solid var(--rule);
+  padding-block: .75rem;
+}
+
+.plan-explorer summary {
+  color: var(--link);
+  cursor: pointer;
+}
+
+.plan-explorer details .plan-input-grid {
+  margin-block: .75rem;
+}
+
+.plan-explorer .plan-option {
+  margin-block: .5rem;
+}
+
+.plan-explorer :is(input, progress) {
+  accent-color: var(--link);
+}
+
+.plan-note {
+  color: var(--muted);
+  font-size: .9rem;
+  margin: .75rem 0;
+}
+
+.plan-status {
+  white-space: pre-line;
+}
+
+.plan-status.error {
+  color: var(--brand);
+}
+
+.plan-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-block: .75rem;
+}
+
+.plan-buttons button {
+  min-height: 44px;
+  border: 1px solid var(--muted);
+  background: var(--paper);
+  color: var(--link);
+  font: inherit;
+  padding: .4rem .85rem;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.plan-buttons #run {
+  background: var(--link);
+  border-color: var(--link);
+  color: var(--paper);
+}
+
+.plan-buttons button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.plan-explorer progress {
+  width: 100%;
+}
+
+.plan-metrics {
+  border-block: 1px solid var(--rule);
+  padding-block: .75rem;
+}
+
+.plan-metrics dt {
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+.plan-metrics dd {
+  font-size: 1.65rem;
+  line-height: 1.2;
+  margin: .3rem 0 0;
+  color: var(--link);
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-chart {
+  overflow-x: auto;
+}
+
+.plan-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 30rem;
+  height: auto;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.plan-chart text {
+  fill: currentColor;
+}
+
+.plan-chart .axis {
+  color: var(--muted);
+}
+
+.plan-chart .axis line {
+  stroke: var(--rule);
+}
+
+.plan-chart .mark {
+  fill: var(--muted);
+  stroke: var(--muted);
+}
+
+.plan-chart .winner,
+.plan-chart .positive {
+  fill: var(--link);
+  stroke: var(--link);
+}
+
+.plan-chart .negative {
+  fill: var(--brand);
+  stroke: var(--brand);
+}
+
+.plan-chart .median {
+  fill: var(--paper);
+  stroke-width: 2;
+}
+
+.plan-explorer table {
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+}
+
+.plan-explorer th:not(:first-child),
+.plan-explorer td:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+#completed-config {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  #plan-explorer, .plan-buttons {
+    display: none;
+  }
+}
+
+/* Figures in the article use the same palette as the live results. */
+.plan-figure {
+  margin: 1.25rem 0 1.75rem;
+  padding-block: .75rem;
+  border-block: 1px solid var(--rule);
+  font-size: 1rem;
+}
+
+.plan-figure figcaption {
+  margin: .75rem 0 0;
+  line-height: 1.45;
+}
+
+.plan-bars {
+  display: grid;
+  gap: .5rem;
+}
+
+.plan-bar-row,
+.plan-timeline-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1.15fr) minmax(0, 3fr) minmax(4rem, auto);
+  align-items: center;
+  gap: .75rem;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-bar-row > strong {
+  text-align: right;
+  font-weight: 400;
+}
+
+.plan-track {
+  background: var(--code);
+  height: 1.3rem;
+  border: 1px solid var(--rule);
+}
+
+.plan-bar {
+  display: block;
+  width: var(--bar-width);
+  height: 100%;
+  background: var(--muted);
+}
+
+.plan-bar-link {
+  background: var(--link);
+}
+
+.plan-bar-accent {
+  background: var(--brand);
+}
+
+.plan-plot-label {
+  margin: .5rem 0 .75rem;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.plan-bars + .plan-plot-label {
+  margin-top: 1.5rem;
+}
+
+.plan-timeline {
+  display: grid;
+  gap: .5rem;
+}
+
+.plan-timeline-row {
+  grid-template-columns: 5rem minmax(0, 1fr);
+}
+
+.plan-timeline-row strong {
+  font-weight: 400;
+}
+
+.plan-timeline-track {
+  display: flex;
+  background: var(--code);
+  min-height: 2rem;
+}
+
+.plan-timeline-track > span {
+  flex: var(--duration) 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--paper);
+  border: 1px solid var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-timeline-active {
+  background: var(--link);
+}
+
+.plan-timeline-blocked {
+  background: var(--muted);
+}
+
+.plan-timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.plan-legend {
+  display: flex;
+  gap: .5rem 1.25rem;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: .85rem;
+  margin: .5rem 0;
+}
+
+.plan-legend i {
+  display: inline-block;
+  width: .85rem;
+  height: .85rem;
+  margin-right: .3rem;
+  vertical-align: -.05rem;
+}
+
+.plan-triangle-plot {
+  margin: .5rem auto;
+  width: min(100%, 26rem);
+}
+
+.plan-triangle {
+  height: 6rem;
+  background: var(--link);
+  clip-path: polygon(0% 100%, 33.333% 0%, 100% 100%);
+}
+
+.plan-triangle-ticks {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  position: relative;
+  border-top: 1px solid var(--muted);
+  padding-top: .35rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.plan-triangle-ticks span:nth-child(3) {
+  position: absolute;
+  right: 0;
+  top: .35rem;
+}
+
+.plan-triangle-ticks span:nth-child(2) {
+  justify-self: start;
+  transform: translateX(-50%);
+}
+
+.plan-break-even .plan-metrics {
+  margin-top: 1rem;
+}
+
+@media (max-width: 480px) {
+  .plan-bar-row {
+    grid-template-columns: minmax(5.5rem, 1.25fr) minmax(0, 1.5fr) auto;
+    gap: .45rem;
+    font-size: .85rem;
+  }
+
+  .plan-timeline-row {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: .5rem;
+    font-size: .85rem;
+  }
+}
+
+@media print {
+  .plan-figure {
+    break-inside: avoid;
+  }
+
+  .plan-track, .plan-timeline-track, .plan-triangle {
+    print-color-adjust: exact;
+  }
+}

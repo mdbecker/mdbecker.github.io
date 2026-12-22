@@ -18,6 +18,12 @@
   <link rel="mask-icon" href="{{ '/safari-pinned-tab.svg' | relative_url }}" color="#b34a16">
   <meta name="msapplication-config" content="{{ '/browserconfig.xml' | relative_url }}">
   <link href="{{ '/stylesheets/screen.css' | relative_url }}" rel="stylesheet">
+  {% for stylesheet in page.stylesheets %}
+  <link href="{{ stylesheet | relative_url }}" rel="stylesheet">
+  {% endfor %}
+  {% for script in page.scripts %}
+  <script src="{{ script | relative_url }}" defer></script>
+  {% endfor %}
   <link href="{{ site.subscribe_rss | relative_url }}" rel="alternate" title="{{ site.title }}" type="application/atom+xml">
   <script src="{{ '/js/theme.js' | relative_url }}" defer></script>
 </head>
