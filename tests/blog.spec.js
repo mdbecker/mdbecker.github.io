@@ -5,7 +5,7 @@ const fs = require('node:fs');
 test('Blog discovery offers readable previews, archive discovery and a matching TOC', async ({ page }) => {
   await isolateNetwork(page);
   await page.goto('/');
-  await expect(page.locator('#writing article')).toHaveCount(3);
+  await expect(page.locator('#writing article')).toHaveCount(7);
   await expect(page.getByRole('link', { name: 'Read the blog →' })).toHaveAttribute('href', '/blog/');
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Blog', exact: true }).click();
   await expect(page).toHaveURL(/\/blog\/$/);
@@ -57,7 +57,8 @@ test('Twenty-three posts paginate only on Blog with bounded future excerpts and 
     }
     expect(new Set(titles).size).toBe(23);
     await page.setContent(fs.readFileSync(`${root}/index.html`, 'utf8'));
-    await expect(page.locator('#writing article')).toHaveCount(3);
+    await expect(page.locator('#writing article')).toHaveCount(23);
+    expect(await page.locator('#writing article h3 a').allTextContents()).toEqual(titles);
     for (const id of ['now','selected-work','selected-talks','writing','side-quests']) await expect(page.locator(`#${id}`)).toHaveCount(1);
     await expect(page.locator('.pagination')).toHaveCount(0);
     expect(fs.existsSync(`${root}/posts/2/index.html`)).toBe(false);

@@ -128,7 +128,7 @@ Previews show titles, dates, up to three linked categories, and Read more links.
 `post.excerpt` is stripped of HTML, normalized to plain-text whitespace, and
 capped at 85 words, including for Markdown posts without an explicit excerpt or
 `<!--more-->` marker. Historical front matter stays unchanged.
-The homepage shows only the three newest previews and a **Read the blog →** link.
+The homepage shows all post previews, newest first, and a **Read the blog →** link.
 It says **From the archive** until the newest published post is from 2026 or
 later, then **Latest writing**.
 

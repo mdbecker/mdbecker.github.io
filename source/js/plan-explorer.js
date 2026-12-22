@@ -18,7 +18,7 @@
   const priceNames = ['Plus', 'Pro 100', 'Pro 200', 'Pro 500'];
   const prices = [20, 100, 200, 500];
   const rangeLabels = ['Minimum', 'Most likely', 'Maximum'];
-  const money = x => Number.isFinite(x) ? '$' + Math.round(x).toLocaleString('en-US') : '—';
+  const money = x => Number.isFinite(x) ? (Math.round(x) < 0 ? '−$' : '$') + Math.abs(Math.round(x)).toLocaleString('en-US') : '—';
   const percent = x => (Math.round(x * 100) / 100).toFixed(2) + '%';
   let rows = [];
   let completedConfig;
@@ -173,6 +173,16 @@
     ].join('\n');
   }
 
+  let completedInputs;
+  function inputSnapshot() {
+    return JSON.stringify(Array.from($('plan-explorer').querySelectorAll('input'),
+      input => input.type === 'checkbox' ? input.checked : input.value));
+  }
+  function flagEdits() {
+    $('stale').hidden = !completedInputs || inputSnapshot() === completedInputs;
+  }
+  $('plan-explorer').addEventListener('input', flagEdits);
+
   async function run() {
     if ($('run').disabled) return;
     let config;
@@ -186,6 +196,8 @@
     $('run').disabled = $('restore').disabled = $('csv').disabled = $('print').disabled = true;
     $('progress').hidden = false;
     $('progress').value = 0;
+    const runInputs = inputSnapshot();
+    flagEdits();
     const nextRows = [];
     const random = rng(config.seed);
     const started = performance.now();
@@ -217,6 +229,8 @@
       render(config, nextRows);
       rows = nextRows;
       completedConfig = config;
+      completedInputs = runInputs;
+      flagEdits();
       $('completed-config').textContent = configurationSummary(config);
       status(`Completed ${config.n.toLocaleString()} draws · seed ${config.seed} · ${((performance.now() - started) / 1000).toFixed(1)} s`);
     } catch (error) {
@@ -261,19 +275,31 @@
     return element;
   }
 
-  function axis(svg, min, max, start, end, y, format) {
-    const group = svgElement(svg, 'g', {class: 'axis'});
-    svgElement(group, 'line', {x1: start, x2: end, y1: y, y2: y});
-    for (let i = 0; i <= 4; i++) {
-      const x = start + (end - start) * i / 4;
-      svgElement(group, 'line', {x1: x, x2: x, y1: y, y2: y + 5});
-      svgElement(group, 'text', {x, y: y + 20, 'text-anchor': 'middle', 'font-size': 13}, format(min + (max - min) * i / 4));
+  function ticks(min, max, count = 4) {
+    const raw = (max - min) / count;
+    if (raw <= 0 || !Number.isFinite(raw)) return [min];
+    const power = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].find(value => value * power >= raw) * power;
+    const values = [];
+    for (let i = Math.ceil(min / step); i <= Math.floor(max / step) && values.length < 20; i++) {
+      values.push(i * step);
     }
+    return values;
   }
 
-  function render(config, rows) {
-    const names = strategyNames(config);
+  function axis(svg, min, max, start, end, y, format, top = 0, values = ticks(min, max)) {
+    const group = svgElement(svg, 'g', {class: 'axis'});
+    svgElement(group, 'line', {x1: start, x2: end, y1: y, y2: y, class: 'axis-baseline'});
+    values.forEach(value => {
+      const x = start + (end - start) * (value - min) / (max - min);
+      svgElement(group, 'line', {x1: x, x2: x, y1: top, y2: y, class: 'axis-grid'});
+      svgElement(group, 'text', {x, y: y + 20, 'text-anchor': 'middle', 'font-size': 12}, format(value));
+    });
+  }
+
+  function tally(rows) {
     const wins = names.map(() => 0);
+    const planWins = priceNames.map(() => 0);
     let valid = 0;
     for (const row of rows) {
       const min = Math.min(...row.costs);
@@ -281,67 +307,99 @@
       valid++;
       const tied = row.costs.map((cost, i) => Math.abs(cost - min) < 1e-8 ? i : -1).filter(i => i >= 0);
       tied.forEach(i => wins[i] += 1 / tied.length);
+      // All three Plus strategies represent a single subscription.
+      const plans = new Set(tied.map(i => Math.max(0, i - 2)));
+      plans.forEach(i => planWins[i] += 1 / plans.size);
     }
+    return {wins, planWins, valid};
+  }
+
+  function render(config, rows) {
+    const names = strategyNames(config);
+    const {wins, planWins, valid} = tally(rows);
     const stats = names.map((name, i) => {
       const costs = sortedFinite(rows.map(row => row.costs[i]));
       return {name, i, win: 100 * wins[i] / rows.length, lo: quantile(costs, .05),
         med: quantile(costs, .5), hi: quantile(costs, .95), feasible: costs.length / rows.length};
     });
-    const top = stats.reduce((a, b) => a.win >= b.win ? a : b);
+    const plans = priceNames.map((name, i) => ({name, win: 100 * planWins[i] / rows.length}));
+    const topShare = Math.max(...plans.map(plan => plan.win));
+    const leaders = plans.filter(plan => Math.abs(plan.win - topShare) < 1e-8);
+    const winner = leaders.map(plan => plan.name).join(' / ');
     const diff = sortedFinite(rows.map(row => Math.min(...row.costs.slice(0, 3)) - Math.min(...row.costs.slice(3))));
-    $('winner').textContent = valid ? top.name : 'None';
-    $('share').textContent = percent(top.win);
-    $('saving').textContent = money(quantile(diff, .5));
+    $('winner').textContent = valid ? winner : 'None';
+    $('share').textContent = percent(topShare);
+    const saving = quantile(diff, .5);
+    $('saving').textContent = money(saving);
+    $('paired-count').textContent = diff.length
+      ? `Median savings across ${diff.length.toLocaleString()} comparable draws. ${saving < 0 ? 'A negative amount means Plus costs less.' : ''}`
+      : 'No draws where both Plus and Pro could finish the work.';
     const utilization = sortedFinite(rows.map(row => row.proUtilization));
     $('pro-utilization').textContent = (100 * quantile(utilization, .5)).toFixed(1) + '%';
     renderCounterfactual(stats, config, rows);
-    const cssClass = d => 'mark' + (valid && d.i === top.i ? ' winner' : '');
-    const start = 140, end = 550;
-    let svg = chart('wins', 250, 'Percentage of simulations won by each strategy');
-    stats.forEach((d, i) => {
-      const y = 20 + i * 38;
-      svgElement(svg, 'text', {x: start - 8, y: y + 16, 'text-anchor': 'end', 'font-size': 15}, d.name);
-      mark(svg, 'rect', {x: start, y, width: Math.max(0, (end - start) * d.win / 100), height: 23, class: cssClass(d)}, `${d.name}: ${percent(d.win)}`);
-      svgElement(svg, 'text', {x: start + (end - start) * d.win / 100 + 6, y: y + 16, 'font-size': 14}, d.win.toFixed(1) + '%');
+    const cssClass = d => 'mark' + (valid && leaders.some(plan => plan.name === d.name) ? ' winner' : '');
+    const start = 142, end = 515;
+    let svg = chart('wins', 192, 'Percentage of simulations won by each plan');
+    axis(svg, 0, 100, start, end, 160, value => value + '%', 6, [0, 25, 50, 75, 100]);
+    plans.forEach((d, i) => {
+      const y = 12 + i * 36;
+      svgElement(svg, 'text', {x: start - 10, y: y + 17, 'text-anchor': 'end', 'font-size': 13}, d.name);
+      mark(svg, 'rect', {x: start, y, width: (end - start) * d.win / 100, height: 21, class: cssClass(d)}, `${d.name}: ${percent(d.win)}`);
+      svgElement(svg, 'text', {x: 590, y: y + 17, 'text-anchor': 'end', class: cssClass(d) + ' value-label', 'font-size': 13}, percent(d.win));
     });
 
-    svg = chart('interval', 275, 'Median and central 90 percent range of monthly bills');
+    svg = chart('interval', 272, 'Median and central 90 percent range of monthly bills');
     const max = Math.max(1, ...stats.map(d => d.hi || 0)) * 1.05;
     const x = value => start + (end - start) * value / max;
-    axis(svg, 0, max, start, end, 246, money);
+    axis(svg, 0, max, start, end, 238, money, 7);
     stats.forEach((d, i) => {
-      const y = 30 + i * 38;
-      svgElement(svg, 'text', {x: start - 8, y: y + 5, 'text-anchor': 'end', 'font-size': 15}, d.name);
+      const y = 26 + i * 36;
+      svgElement(svg, 'text', {x: start - 10, y: y + 4, 'text-anchor': 'end', 'font-size': 13}, d.name);
+      svgElement(svg, 'text', {x: 590, y: y + 4, 'text-anchor': 'end', 'font-size': 13, class: 'value-label'}, money(d.med));
       if (!Number.isFinite(d.med)) return;
-      svgElement(svg, 'line', {x1: x(d.lo), x2: x(d.hi), y1: y, y2: y, 'stroke-width': 7, 'stroke-linecap': 'round', class: cssClass(d)});
+      svgElement(svg, 'line', {x1: x(d.lo), x2: x(d.hi), y1: y, y2: y, 'stroke-width': 3, class: cssClass(d)});
+      [d.lo, d.hi].forEach(value => svgElement(svg, 'line', {x1: x(value), x2: x(value), y1: y - 5, y2: y + 5, class: cssClass(d)}));
       mark(svg, 'circle', {cx: x(d.med), cy: y, r: 5, class: cssClass(d) + ' median'},
         `${d.name}: 5th percentile ${money(d.lo)}, median ${money(d.med)}, 95th percentile ${money(d.hi)}`);
     });
 
-    svg = chart('hist', 250, 'Distribution of monthly savings from choosing Pro over Plus');
+    svg = chart('hist', 282, 'Distribution of monthly savings from choosing Pro over Plus');
     if (diff.length) {
       let min = Math.min(0, diff[0]), maxDiff = Math.max(0, diff[diff.length - 1]);
       if (min === maxDiff) { min--; maxDiff++; }
-      const bins = Array(35).fill(0);
-      const step = (maxDiff - min) / bins.length;
+      // Align equal-width bins to zero, so every bin represents one side of break-even.
+      const step = (maxDiff - min) / 30;
+      min = Math.floor(min / step) * step;
+      const bins = Array(Math.max(1, Math.ceil((maxDiff - min) / step))).fill(0);
+      maxDiff = min + bins.length * step;
       diff.forEach(value => bins[Math.min(bins.length - 1, Math.max(0, Math.floor((value - min) / step)))]++);
-      const maxCount = Math.max(...bins);
-      const scale = value => 45 + (550 - 45) * (value - min) / (maxDiff - min);
+      const maxPercent = Math.max(...bins) * 100 / diff.length;
+      const yTicks = ticks(0, maxPercent, 4);
+      const scale = value => 48 + (574 - 48) * (value - min) / (maxDiff - min);
+      const y = value => 220 - 180 * value / maxPercent;
+      const yAxis = svgElement(svg, 'g', {class: 'axis'});
+      svgElement(yAxis, 'text', {x: 48, y: 16, 'font-size': 12}, 'Share of draws');
+      yTicks.forEach(value => {
+        svgElement(yAxis, 'line', {x1: 48, x2: 574, y1: y(value), y2: y(value), class: 'axis-grid'});
+        svgElement(yAxis, 'text', {x: 40, y: y(value) + 4, 'text-anchor': 'end', 'font-size': 12}, value + '%');
+      });
       bins.forEach((count, i) => {
         const lo = min + step * i, hi = lo + step;
-        const height = 195 * count / maxCount;
-        mark(svg, 'rect', {x: scale(lo), y: 215 - height, height, width: (550 - 45) / bins.length - 1,
-          class: hi <= 0 ? 'negative' : 'positive'}, `${money(lo)} to ${money(hi)}: ${count} draws`);
+        const height = 220 - y(count * 100 / diff.length);
+        mark(svg, 'rect', {x: scale(lo) + 0.5, y: 220 - height, height, width: Math.max(0, scale(hi) - scale(lo) - 1),
+          class: lo < -step * 1e-8 ? 'negative' : 'positive'}, `${money(lo)} to ${money(hi)}: ${count} draws (${percent(100 * count / diff.length)})`);
       });
-      axis(svg, min, maxDiff, 45, 550, 215, money);
-      svgElement(svg, 'line', {x1: scale(0), x2: scale(0), y1: 10, y2: 215, stroke: 'currentColor', 'stroke-dasharray': '4 3'});
+      axis(svg, min, maxDiff, 48, 574, 220, money, 220);
+      svgElement(svg, 'line', {x1: scale(0), x2: scale(0), y1: 25, y2: 220, class: 'break-even-line'});
+      if (min < 0) svgElement(svg, 'text', {x: 48, y: 268, class: 'negative value-label', 'font-size': 12}, 'Plus cheaper');
+      if (maxDiff > 0) svgElement(svg, 'text', {x: 574, y: 268, 'text-anchor': 'end', class: 'positive value-label', 'font-size': 12}, 'Pro cheaper');
     } else {
       svgElement(svg, 'text', {x: 20, y: 40, 'font-size': 15}, 'No comparable feasible Plus and Pro draws.');
     }
 
     $('table').innerHTML = '<thead><tr><th scope="col">Strategy</th><th scope="col">Wins</th><th scope="col">5th pct.</th><th scope="col">Median</th><th scope="col">95th pct.</th><th scope="col">Feasible</th></tr></thead><tbody>' +
       stats.map(d => `<tr><th scope="row">${d.name}</th><td>${percent(d.win)}</td><td>${money(d.lo)}</td><td>${money(d.med)}</td><td>${money(d.hi)}</td><td>${(100 * d.feasible).toFixed(1)}%</td></tr>`).join('') + '</tbody>';
-    $('interpret').textContent = `At ${config.days * config.hours} working hours per week, ${valid ? top.name + ' wins ' + percent(top.win) + ' of all draws' : 'no strategy is feasible'}. The five-hour bottleneck can force purchases before the weekly budget is exhausted. ${((rows.length - valid) / rows.length * 100).toFixed(2)}% of draws have no feasible strategy. Cost percentiles are conditional on feasibility.`;
+    $('interpret').textContent = `At ${config.days * config.hours} active AI hours per week, ${valid ? winner + (leaders.length > 1 ? ' tie at ' : ' wins ') + percent(topShare) + ' of all draws' : 'no strategy is feasible'}. The five-hour bottleneck can force purchases before the weekly budget is exhausted. ${((rows.length - valid) / rows.length * 100).toFixed(2)}% of draws have no feasible strategy. Cost percentiles are conditional on feasibility.`;
   }
 
   function renderCounterfactual(stats, config, rows) {
@@ -404,6 +462,15 @@
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
+  window.addEventListener('beforeprint', () => {
+    const settings = document.querySelector('.plan-run-settings');
+    settings.dataset.wasOpen = String(settings.open);
+    settings.open = true;
+  });
+  window.addEventListener('afterprint', () => {
+    const settings = document.querySelector('.plan-run-settings');
+    settings.open = settings.dataset.wasOpen === 'true';
+  });
   $('print').onclick = () => window.print();
   $('run').disabled = $('restore').disabled = false;
   $('print').disabled = $('csv').disabled = true;

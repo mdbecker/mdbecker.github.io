@@ -129,12 +129,12 @@ test("H ordinary new Markdown and normalized new category", () => {
   }
   expect(read(path.join(root, 'blog/categories/new-category-dot-v2/atom.xml'))).toContain('Acceptance post 5');
 });
-test("I twelve posts paginate on Blog while About keeps three previews", () => {
+test("I twelve posts paginate on Blog while About shows all previews", () => {
   const root = syntheticBuild();
   const home = read(path.join(root, "index.html")),
     first = read(path.join(root, "blog/index.html")),
     second = read(path.join(root, "blog/page/2/index.html"));
-  expect((home.match(/<article\b/g) || []).length).toBe(3);
+  expect((home.match(/<article\b/g) || []).length).toBe(12);
   expect(home).toContain('Selected work');
   expect((first.match(/<article\b/g) || []).length).toBe(10);
   expect((second.match(/<article\b/g) || []).length).toBe(2);

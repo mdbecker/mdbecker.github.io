@@ -24,7 +24,7 @@ seo:
 {% assign newest_year = site.posts.first.date | date: '%Y' | plus: 0 %}
 <h2>{% if newest_year >= 2026 %}Latest writing{% else %}From the archive{% endif %}</h2>
 <div class="blog-index">
-{% for post in site.posts limit:3 %}{% include post_preview.html post=post %}{% endfor %}
+{% for post in site.posts %}{% include post_preview.html post=post %}{% endfor %}
 </div><p><a href="{{ '/blog/' | relative_url }}">Read the blog &rarr;</a></p>
 </section>
 <section class="home-section">

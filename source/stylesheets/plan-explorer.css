@@ -147,12 +147,16 @@
 
 .plan-chart {
   overflow-x: auto;
+  margin: .75rem 0 1.25rem;
+  border-top: 1px solid var(--rule);
+  padding-top: .65rem;
+  font-family: system-ui, sans-serif;
 }
 
 .plan-chart svg {
   display: block;
   width: 100%;
-  min-width: 30rem;
+  min-width: 27rem;
   height: auto;
   color: var(--ink);
   overflow: visible;
@@ -170,8 +174,17 @@
   stroke: var(--rule);
 }
 
+.plan-chart .axis .axis-baseline {
+  stroke: var(--muted);
+  stroke-width: .8;
+}
+
+.plan-chart .axis .axis-grid {
+  stroke-width: .65;
+}
+
 .plan-chart .mark {
-  fill: var(--muted);
+  fill: color-mix(in srgb, var(--muted) 58%, var(--paper));
   stroke: var(--muted);
 }
 
@@ -189,6 +202,30 @@
 .plan-chart .median {
   fill: var(--paper);
   stroke-width: 2;
+}
+
+.plan-chart rect {
+  stroke-width: 0;
+}
+
+.plan-chart text.value-label {
+  stroke: none;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.plan-chart text.winner, .plan-chart text.positive {
+  fill: var(--link);
+}
+
+.plan-chart text.negative {
+  fill: var(--brand);
+}
+
+.plan-chart .break-even-line {
+  stroke: var(--ink);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 3;
 }
 
 .plan-explorer table {
@@ -217,25 +254,39 @@
 /* Figures in the article use the same palette as the live results. */
 .plan-figure {
   margin: 1.25rem 0 1.75rem;
-  padding-block: .75rem;
-  border-block: 1px solid var(--rule);
+  padding-block: 1rem .8rem;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
   font-size: 1rem;
 }
 
+.plan-live-figure {
+  border-top: 1px solid var(--rule);
+}
+
+.plan-figure-title {
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.25;
+  margin: 0 0 1.15rem;
+}
+
 .plan-figure figcaption {
-  margin: .75rem 0 0;
+  margin: 1rem 0 0;
   line-height: 1.45;
+  color: var(--muted);
+  font-size: .85rem;
 }
 
 .plan-bars {
   display: grid;
-  gap: .5rem;
+  gap: .7rem;
 }
 
 .plan-bar-row,
 .plan-timeline-row {
   display: grid;
-  grid-template-columns: minmax(7rem, 1.15fr) minmax(0, 3fr) minmax(4rem, auto);
+  grid-template-columns: minmax(7rem, 1.15fr) minmax(0, 3fr) 5.5rem;
   align-items: center;
   gap: .75rem;
   min-width: 0;
@@ -244,20 +295,20 @@
 
 .plan-bar-row > strong {
   text-align: right;
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .plan-track {
-  background: var(--code);
-  height: 1.3rem;
-  border: 1px solid var(--rule);
+  background: repeating-linear-gradient(to right, transparent 0, transparent calc(25% - 1px), var(--rule) calc(25% - 1px), var(--rule) 25%);
+  height: 1.15rem;
+  border-left: 1px solid var(--muted);
 }
 
 .plan-bar {
   display: block;
   width: var(--bar-width);
   height: 100%;
-  background: var(--muted);
+  background: color-mix(in srgb, var(--muted) 55%, var(--paper));
 }
 
 .plan-bar-link {
@@ -293,8 +344,8 @@
 
 .plan-timeline-track {
   display: flex;
-  background: var(--code);
-  min-height: 2rem;
+  background: transparent;
+  min-height: 2.1rem;
 }
 
 .plan-timeline-track > span {
@@ -312,7 +363,12 @@
 }
 
 .plan-timeline-blocked {
-  background: var(--muted);
+  background: repeating-linear-gradient(135deg, var(--code) 0, var(--code) 4px, var(--rule) 4px, var(--rule) 6px);
+}
+
+.plan-timeline-track > .plan-timeline-blocked {
+  color: var(--ink);
+  border-color: var(--rule);
 }
 
 .plan-timeline-axis {
@@ -346,7 +402,7 @@
 
 .plan-triangle {
   height: 6rem;
-  background: var(--link);
+  background: linear-gradient(to top, color-mix(in srgb, var(--link) 30%, var(--paper)), var(--link));
   clip-path: polygon(0% 100%, 33.333% 0%, 100% 100%);
 }
 
@@ -367,8 +423,12 @@
 }
 
 .plan-triangle-ticks span:nth-child(2) {
-  justify-self: start;
+  position: absolute;
+  left: 33.333%;
+  top: .35rem;
   transform: translateX(-50%);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .plan-break-even .plan-metrics {
@@ -377,7 +437,7 @@
 
 @media (max-width: 480px) {
   .plan-bar-row {
-    grid-template-columns: minmax(5.5rem, 1.25fr) minmax(0, 1.5fr) auto;
+    overflow-wrap: anywhere;
     gap: .45rem;
     font-size: .85rem;
   }
@@ -396,5 +456,63 @@
 
   .plan-track, .plan-timeline-track, .plan-triangle {
     print-color-adjust: exact;
+  }
+}
+
+/* Labeled scales accompany the static comparison bars. */
+.plan-bar-axis {
+  color: var(--muted);
+  font-size: .72rem;
+  margin-top: .4rem;
+}
+
+.plan-bar-axis > div {
+  display: flex;
+  justify-content: space-between;
+  gap: .1rem;
+  border-top: 1px solid var(--rule);
+  padding-top: .35rem;
+}
+
+.plan-live-figure .plan-track {
+  background: var(--code);
+}
+
+.plan-triangle-plot {
+  position: relative;
+  padding-top: 1.5rem;
+}
+
+.plan-triangle-peak {
+  position: absolute;
+  top: 0;
+  left: 33.333%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.plan-figure .plan-bar-row,
+.plan-timeline,
+.plan-legend,
+.plan-triangle-plot {
+  font-family: system-ui, sans-serif;
+  font-size: .86rem;
+}
+
+.plan-figure .plan-bar-axis {
+  font-size: .7rem;
+}
+
+@media (max-width: 480px) {
+  .plan-figure .plan-bar-row {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.7fr) min(4.5rem, 28%);
+    font-size: .75rem;
+  }
+  .plan-figure .plan-bar-axis {
+    font-size: .65rem;
+  }
+  .plan-figure .plan-bar-axis > div > span:nth-child(even) {
+    display: none;
   }
 }
