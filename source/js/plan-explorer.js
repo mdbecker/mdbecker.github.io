@@ -418,8 +418,10 @@
     } else {
       $('counterfactual-status').textContent = 'Enable paid resets in the scenario to compare reset costs.';
     }
-    $('counter-credit-with-cap').textContent = config.credits ? money(stats[0].med) : '—';
-    $('counter-credit-without-cap').textContent = money(quantile(sortedFinite(rows.map(row => row.creditWithoutCap)), .5));
+    const dollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
+    const uncappedCreditMedian = quantile(sortedFinite(rows.map(row => row.creditWithoutCap)), .5);
+    $('counter-credit-with-cap').textContent = config.credits && Number.isFinite(stats[0].med) ? dollars.format(stats[0].med) : '—';
+    $('counter-credit-without-cap').textContent = Number.isFinite(uncappedCreditMedian) ? dollars.format(uncappedCreditMedian) : '—';
   }
 
   function updateBreakEven() {

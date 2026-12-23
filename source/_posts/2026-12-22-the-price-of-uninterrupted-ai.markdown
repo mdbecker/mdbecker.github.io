@@ -16,7 +16,7 @@ If you're using ChatGPT and Codex together to develop software, this whole thing
 
 ## Executive summary
 
-At my level of usage (48 active AI hours a week), the $100 plan wins nearly 99% of my simulations, saving a median $377 a month. At two hours a day, five days a week, it wins just 3.83%. At three hours, it wins 53.47%.
+At my level of usage (48 active AI hours a week), the $100 plan wins nearly 99% of my simulations, saving a median $376 a month against my cheapest modeled Plus option. At two hours a day, five days a week, it wins just 3.83%. At three hours, it wins 53.47%.
 
 These are estimates from 20,000 draws (seed 42), using illustrative credit and reset prices. The cheaper the credits, the more attractive Plus becomes for lighter workloads.
 
@@ -53,7 +53,7 @@ Count the hours you’re actively using AI. If you work eight hours and use it f
 
 ## Which plan wins?
 
-Cheapest feasible plan per draw. Tied plans split the win.
+Each draw compares the lowest bill I found for each plan using the strategies below. Tied plans split the win.
 
 <div class="plan-explorer">
   <dl class="plan-metrics">
@@ -89,7 +89,7 @@ What if Plus kept its weekly allowance and dropped the five-hour cap? These mont
     <div class="plan-bar-row" id="counter-pro"><span>Pro 100</span><div class="plan-track" aria-hidden="true"><span class="plan-bar plan-bar-link" style="--bar-width: 0%"></span></div><strong>—</strong></div>
   </div>
   <figcaption id="counterfactual-status">Run the simulation to populate the comparison. All amounts are monthly costs in USD.</figcaption>
-  <p class="plan-note">Median Plus cost with purchased credits and the five-hour cap: <strong id="counter-credit-with-cap">—</strong>. Without the five-hour cap: <strong id="counter-credit-without-cap">—</strong>.</p>
+  <p class="plan-note">Paying for extra usage with credits, the median monthly Plus bill is <strong id="counter-credit-with-cap">—</strong> with the cap and <strong id="counter-credit-without-cap">—</strong> without it. Both include the subscription.</p>
 </figure>
 
 ## Results at a glance
@@ -138,7 +138,7 @@ I typically hit the five-hour limit after two hours of active work. How producti
 
 At my central estimate, I've used just 15% of the weekly allowance when I'm first throttled. Paying for an immediate reset could forfeit the remaining 85%. OpenAI's guides disagree on reset availability, so check your account and actual purchase prices. [Paid resets][paid-resets], [Codex resets][codex-resets].
 
-Removing the five-hour cap cuts the simulated median Plus bill for resets from $639 to $132. Even without paid resets, Pro 100 wins 99.13% of draws at my workload.
+Removing the five-hour cap cuts the simulated median Plus bill for resets from $639 to $132. If I buy credits instead, I still burn through my weekly allowance. My median monthly Plus bill, subscription included, rounds to $715 either way at the assumed credit prices.
 
 ## How I modeled it
 
