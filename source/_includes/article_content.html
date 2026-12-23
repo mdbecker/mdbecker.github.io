@@ -25,13 +25,13 @@
 {% comment %}Every readable page gets navigation; legacy toc front matter is ignored.{% endcomment %}
 {% if page.layout == 'post' or include.source == 'page' %}
   {% assign contents = reading_content | toc_only %}
-  {% assign reading_content = reading_content | inject_anchors %}
   {% comment %}Append accessible chain-link permalinks while preserving existing heading markup and links.{% endcomment %}
   {% assign sections = reading_content | split: '<h' %}
   {% for section in sections offset:1 %}
     {% assign level = section | slice: 0, 1 %}
     {% if level == '2' or level == '3' %}
-      {% assign heading_id = section | split: 'id="' | last | split: '"' | first %}
+      {% assign opening = section | split: '>' | first | append: '>' %}
+      {% assign heading_id = opening | split: 'id="' | last | split: '"' | first %}
       {% assign heading_text = section | split: '</h' | first | prepend: '<h' | strip_html | strip | escape %}
       {% if heading_text == '' %}
         {% assign heading_text = section | split: 'alt="' | last | split: '"' | first | escape %}
@@ -39,9 +39,7 @@
         {% capture named_link %}href="#{{ heading_id }}">{{ heading_text }}</a>{% endcapture %}
         {% assign contents = contents | replace: empty_link, named_link %}
       {% endif %}
-      {% capture old_anchor %}<a class="anchor" href="#{{ heading_id }}" aria-hidden="true"><span class="octicon octicon-link"></span></a>{% endcapture %}
-      {% assign opening = section | split: '>' | first | append: '>' %}
-      {% assign heading_markup = section | split: '</h' | first | remove_first: opening | remove_first: old_anchor %}
+      {% assign heading_markup = section | split: '</h' | first | remove_first: opening %}
       {% capture old_heading %}<h{{ section | split: '</h' | first }}</h{{ level }}>{% endcapture %}
       {% capture new_heading %}<h{{ opening }}{{ heading_markup | strip }}<a class="anchor" href="#{{ heading_id }}" aria-label="Link to {{ heading_text }}" title="Link to this section"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></a></h{{ level }}>{% endcapture %}
       {% assign reading_content = reading_content | replace: old_heading, new_heading %}

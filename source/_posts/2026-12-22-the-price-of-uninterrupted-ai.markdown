@@ -16,6 +16,8 @@ If you're using ChatGPT and Codex together to develop software, this whole thing
 
 ## Executive summary
 
+Here's what bothers me. By my central estimates, I'm paying **five times the price of Plus** to use **3.6 times its weekly allowance**.
+
 At my level of usage (48 active AI hours a week), the $100 plan wins nearly 99% of my simulations, saving a median $376 a month against my cheapest modeled Plus option. At two hours a day, five days a week, it wins just 3.83%. At three hours, it wins 53.47%.
 
 These are estimates from 20,000 draws (seed 42), using illustrative credit and reset prices. The cheaper the credits, the more attractive Plus becomes for lighter workloads.
@@ -147,6 +149,12 @@ All the inputs are in the calculator. I used [Wokey's December usage data][wokey
 I sample independent triangular distributions from the displayed ranges, run four consecutive 12-hour days per week for four weeks starting with fresh allowances, and scale purchase costs to an average month. The model assumes constant active-hour consumption and eligible purchases. Plus hybrid chooses resets when cheaper for the next usable burst. Costs are conditional on completing the workload.
 
 These inputs are estimates, not population-calibrated usage data. Try changing the credit price to $0.01 (all three values) and turning off paid resets. Pro 100 still wins 88.30% at my workload, but only 3.46% at 15 hours a week (five days).
+
+## What am I paying for?
+
+I hit the five-hour cap in about two hours. At my central estimate, that's 15% of a week's Plus allowance. Over 48 hours, I use **48 ÷ 2 × 15% = 3.6 weekly Plus allowances**.
+
+Going from $20 to $100 means I'm paying about **39% more per unit of compute I use** than someone who uses their full Plus allowance (5 ÷ 3.6 − 1). And if Pro 100 gives me 12 times the allowance, I'm leaving 70% of it unused.
 
 ## What I think OpenAI is doing
 

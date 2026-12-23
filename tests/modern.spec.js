@@ -108,10 +108,10 @@ test("SEO, social image, favicon and manifest resolve", async ({
   for (const icon of manifest.icons)
     expect((await request.get(icon.src)).status()).toBe(200);
 });
-test("historical headings have stable permalinks and universal TOCs", async ({
+test("article headings have stable permalinks and universal TOCs", async ({
   page,
 }) => {
-  for (const route of posts) {
+  for (const route of [...posts, "/blog/2026/12/22/the-price-of-uninterrupted-ai/"]) {
     await visit(page, route);
     const hs = page.locator(".article-body h2,.article-body h3");
     const ids = await hs.evaluateAll((es) => es.map((e) => e.id));
@@ -123,6 +123,8 @@ test("historical headings have stable permalinks and universal TOCs", async ({
     for (const id of ids) {
       const heading = page.locator(`[id="${id}"]`);
       const permalink = heading.locator("a.anchor");
+      await expect(permalink).toHaveCount(1);
+      await expect(heading.locator(":scope > a.anchor:last-child")).toHaveCount(1);
       await expect(permalink).toHaveAttribute("href", "#" + id);
       await expect(permalink.locator("svg")).toHaveCount(1);
       await expect(permalink).toHaveText("");
