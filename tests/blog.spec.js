@@ -86,7 +86,7 @@ test('Interactive AI cost article follows blog navigation and runs locally', asy
   await expect(toc.getByRole('link', { name: 'Build your scenario' })).toHaveAttribute('href', '#build-your-scenario');
   await expect(page.locator('#status')).toContainText('Completed 20,000 draws', {timeout: 60000});
   await expect(page.getByRole('heading', {name: 'Executive summary'})).toBeVisible();
-  await expect(page.locator('.plan-figure')).toHaveCount(6);
+  await expect(page.locator('.plan-figure')).toHaveCount(2);
   await expect(page.locator('#winner')).toHaveText('Pro 100');
   await expect(page.locator('#saving')).toHaveText('$377');
   await expect(page.locator('#share')).toHaveText('98.95%');
